@@ -1,0 +1,14 @@
+---
+import Layout from '../layouts/Layout.astro';
+import site from '../data/site.json';
+import Work from '../components/Work.astro';
+import { toolbox } from '../data/work';
+
+const total = toolbox.reduce((n, g) => n + g.tools.length, 0);
+---
+
+<Layout page="skills" title="Skills" description={`The tools ${site.name} works with, and what each one was used for.`}>
+  <h1>Skills</h1>
+  <p class="lede">{total} tools. Choose one, or an area, to see what I did with it.</p>
+  <Work />
+</Layout>

@@ -1,0 +1,10 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { link } from '../data/nav';
+---
+
+<Layout title="Page not found">
+  <h1>Page not found</h1>
+  <p class="lede">This address doesn’t lead anywhere. The menu has every page.</p>
+  <p class="more"><a class="btn" href={link()}>Go to About</a></p>
+</Layout>

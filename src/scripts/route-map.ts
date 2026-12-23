@@ -7,10 +7,10 @@ const map = $('#route-map');
 const run = $<HTMLButtonElement>('#map-run');
 const panel = $('#map-panel');
 const slot = $('#map-slot');
-const train = $<SVGGElement>('#map-train');
+const dot = $<SVGGElement>('#map-dot');
 const status = $('#map-status');
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
-const wide = matchMedia('(min-width: 960px)');
+const wide = matchMedia('(min-width: 1000px)');
 
 const DWELL = 2200;
 
@@ -50,10 +50,7 @@ function place(distance: number) {
   const { path, length } = tracks[route.id];
   path.style.strokeDashoffset = String(length - distance);
   const p = path.getPointAtLength(distance);
-  const ahead = path.getPointAtLength(Math.min(length, distance + 2));
-  const behind = path.getPointAtLength(Math.max(0, distance - 2));
-  const angle = (Math.atan2(ahead.y - behind.y, ahead.x - behind.x) * 180) / Math.PI;
-  train.setAttribute('transform', `translate(${p.x} ${p.y}) rotate(${angle})`);
+  dot.setAttribute('transform', `translate(${p.x} ${p.y})`);
 }
 
 function show() {
@@ -64,9 +61,7 @@ function show() {
   $('#panel-mine').replaceChildren(...s.mine.map((text) => Object.assign(document.createElement('li'), { textContent: text })));
   $('#panel-tools').replaceChildren(
     ...s.tools.map((tool) => {
-      const b = Object.assign(document.createElement('button'), { type: 'button', className: 'chip', textContent: tool });
-      b.dataset.tool = tool;
-      return b;
+      return Object.assign(document.createElement('a'), { href: `../skills/?find=${encodeURIComponent(tool)}`, textContent: tool });
     }),
   );
   for (const b of $$('[data-station]', map)) {
@@ -78,8 +73,12 @@ function show() {
     li.classList.toggle('passed', i < stop);
     li.classList.toggle('here', i === stop);
   }
-  for (const m of $$('[data-mark]', map)) m.classList.toggle('here', m.dataset.mark === id);
-  status.textContent = `Stop ${stop + 1} of ${route.stops.length} on ${route.name}`;
+  for (const m of $$('[data-mark]', map)) {
+    const i = route.stops.indexOf(m.dataset.mark!);
+    m.classList.toggle('here', m.dataset.mark === id);
+    m.classList.toggle('passed', i !== -1 && i < stop);
+  }
+  status.textContent = `Stage ${stop + 1} of ${route.stops.length}, ${route.name}`;
   dock();
 }
 
@@ -93,18 +92,18 @@ function setPlaying(next: boolean) {
   playing = next;
   clearTimeout(timer);
   run.classList.toggle('is-playing', next);
-  $('span', run).textContent = next ? 'Pause' : stop === route.stops.length - 1 ? 'Run it again' : stop > 0 ? 'Keep going' : 'Run it';
+  $('span', run).textContent = next ? 'Pause' : stop === route.stops.length - 1 ? 'Run again' : stop > 0 ? 'Keep going' : 'Run it';
 }
 
 function arrive(index: number) {
   stop = index;
   place(tracks[route.id].stops[index]);
   show();
-  if (!playing) return setPlaying(false);
   if (index === route.stops.length - 1) {
-    status.textContent = `Arrived. ${route.arrived}`;
+    status.textContent = `Done. ${route.arrived}`;
     return setPlaying(false);
   }
+  if (!playing) return setPlaying(false);
   timer = window.setTimeout(() => travel(index + 1), DWELL);
 }
 
@@ -165,7 +164,7 @@ map.addEventListener('click', (event) => {
 run.addEventListener('click', () => {
   if (playing) {
     cancelAnimationFrame(frame);
-    // Settle on the nearest station so the train never stops between two.
+    // Settle on the nearest station so the dot never stops between two.
     const { stops } = tracks[route.id];
     const nearest = stops.reduce((best, d, i) => (Math.abs(d - at) < Math.abs(stops[best] - at) ? i : best), 0);
     setPlaying(false);

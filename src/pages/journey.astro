@@ -1,0 +1,21 @@
+---
+import Layout from '../layouts/Layout.astro';
+import site from '../data/site.json';
+import { timeline } from '../data/story';
+---
+
+<Layout page="journey" title="Journey" description="Two years on NVIDIA DGX Cloud, quarter by quarter.">
+  <h1>Journey</h1>
+  <p class="lede">{site.now.what}, January 2025 to now. {site.now.how}.</p>
+  <ol class="time">
+    {timeline.map((t) => (
+      <li>
+        <p class="when">{t.period}</p>
+        <div>
+          <h2>{t.title}</h2>
+          <ul class="tags">{t.items.map((i) => <li>{i}</li>)}</ul>
+        </div>
+      </li>
+    ))}
+  </ol>
+</Layout>

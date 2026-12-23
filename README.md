@@ -15,14 +15,17 @@ Then open http://localhost:4321/portfolio/.
 
 | To change | Edit |
 |---|---|
-| Name, headline, intro, contact details | `src/data/site.json` |
+| Name, motto, intro, quote, contact details | `src/data/site.json` |
 | Résumé | Save the PDF as `public/bheru-panwar-resume.pdf`. The links appear once it is there. |
-| Work items and the tools list | `src/data/work.ts` |
-| Results, certifications, timeline, how I work | `src/data/story.ts` |
-| Routes and stations on the map | `src/data/routes.ts` |
-| Colours and layout | `src/styles/global.css` |
+| Portrait | Save a square picture as `public/photo.jpg`, `.png` or `.webp`. Until then the header shows initials. |
+| Projects, results, certifications, journey, how I work | `src/data/story.ts`, with the project drawings in `src/components/Picture.astro` |
+| Work items and the tools list | `src/data/work.ts`, with tool logos in `src/data/icons.ts` |
+| Pipeline stages | `src/data/routes.ts` |
+| Terminal commands | `src/scripts/terminal.ts` |
+| Pages in the menu | `src/data/nav.ts` and `src/pages/` |
+| Colours, sizes and layout | `src/styles/global.css` |
 
-Tool names must match between the work items, the tools list and the map. The build stops and names the mismatch if they don't.
+The terminal reads the same data as the pages, so a change shows up in both. Tool names must match between the work items, the tools list and the pipeline. The build stops and names the mismatch if they don't.
 
 ## Build it
 

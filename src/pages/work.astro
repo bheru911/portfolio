@@ -1,0 +1,71 @@
+---
+import Layout from '../layouts/Layout.astro';
+import site from '../data/site.json';
+import Picture from '../components/Picture.astro';
+import { link } from '../data/nav';
+import { areas } from '../data/work';
+import { certifications, projects } from '../data/story';
+
+const own = areas.find((a) => a.id === 'own-tools')!;
+const find = (tool: string) => link(`skills/?find=${encodeURIComponent(tool)}`);
+const groups = [
+  { id: 'projects', name: 'Projects', count: projects.length },
+  { id: 'tools', name: 'Tools I wrote', count: own.items.length },
+  { id: 'certifications', name: 'Certifications', count: certifications.length },
+];
+---
+
+<Layout page="work" title="Work" description={`Platform, delivery and reliability projects by ${site.name}, with before and after results.`}>
+  <h1>Work</h1>
+  <p class="lede">What changed, shown as before and after.</p>
+
+  <div class="filters" role="group" aria-label="Show" id="filters">
+    <button type="button" data-show="all" aria-pressed="true">All <span>{groups.reduce((n, g) => n + g.count, 0)}</span></button>
+    {groups.map((g) => <button type="button" data-show={g.id} aria-pressed="false">{g.name} <span>{g.count}</span></button>)}
+  </div>
+
+  <section id="projects" aria-label="Projects">
+    {projects.map((p) => (
+      <article class="project" id={p.id}>
+        <div class="art"><Picture id={p.id} /></div>
+        <div class="about">
+          <p class="kind">{p.kind}</p>
+          <h2>{p.title}</h2>
+          <p>{p.text}</p>
+          <ul class="tags">{p.tools.map((t) => <li><a href={find(t)}>{t}</a></li>)}</ul>
+        </div>
+      </article>
+    ))}
+  </section>
+
+  <section id="tools" aria-labelledby="tools-title">
+    <h2 id="tools-title">Tools I wrote</h2>
+    <p class="sub">{own.summary}</p>
+    <ul class="utils">
+      {own.items.map((i) => (
+        <li>
+          <h3>{i.title}</h3>
+          <p>{i.text}</p>
+          <p class="with">{i.tools.join(', ')}</p>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <section id="certifications" aria-labelledby="certs-title">
+    <h2 id="certs-title">Certifications</h2>
+    <ul class="certs">
+      {certifications.map((c) => <li><a href={c.url} rel="noopener">{c.name}</a><span>{c.issuer}, verify on Credly</span></li>)}
+    </ul>
+  </section>
+</Layout>
+
+<script>
+  const buttons = [...document.querySelectorAll<HTMLButtonElement>('#filters button')];
+  for (const b of buttons) {
+    b.addEventListener('click', () => {
+      for (const other of buttons) other.setAttribute('aria-pressed', String(other === b));
+      for (const s of document.querySelectorAll<HTMLElement>('main > section')) s.hidden = b.dataset.show !== 'all' && b.dataset.show !== s.id;
+    });
+  }
+</script>

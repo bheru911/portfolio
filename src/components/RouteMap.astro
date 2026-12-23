@@ -4,39 +4,26 @@ import { mapSize, routes, stations } from '../data/routes';
 const pct = (n: number, of: number) => `${((n / of) * 100).toFixed(3)}%`;
 ---
 
-<section class="band map" id="route-map" data-route="a" aria-labelledby="map-title">
-  <div class="wrap">
-    <h2 id="map-title">Follow a change to production</h2>
-    <p class="lede">Pick a change, then stop at any station to see my part in it.</p>
-
-    <div class="map-bar">
-      <div class="picker" role="group" aria-label="Kind of change">
-        {routes.map((r) => (
-          <button type="button" class={`pick line-${r.id}`} data-pick={r.id} aria-pressed={r.id === 'a' ? 'true' : 'false'}>
-            <span class="bullet" aria-hidden="true">{r.id.toUpperCase()}</span>
-            <span>{r.name}</span>
-          </button>
-        ))}
-      </div>
-      <button class="btn btn-solid map-run" type="button" id="map-run">
-        <svg viewBox="0 0 16 16" aria-hidden="true"><path class="i-play" d="M4 2.5v11l9-5.5z"></path><path class="i-pause" d="M4 3h3v10H4zM9 3h3v10H9z"></path></svg>
-        <span>Run it</span>
-      </button>
+<section class="map" id="route-map" aria-label="Pipeline">
+  <div class="map-bar">
+    <div class="filters" role="group" aria-label="Kind of change">
+      {routes.map((r) => <button type="button" data-pick={r.id} aria-pressed={r.id === 'a' ? 'true' : 'false'}>{r.name}</button>)}
     </div>
+    <button class="btn btn-main map-run" type="button" id="map-run">
+      <svg viewBox="0 0 16 16" aria-hidden="true"><path class="i-play" d="M4 2.5v11l9-5.5z"></path><path class="i-pause" d="M4 3h3v10H4zM9 3h3v10H9z"></path></svg>
+      <span>Run it</span>
+    </button>
+  </div>
 
+  <div class="screen">
     <div class="stage" style={`aspect-ratio:${mapSize.width}/${mapSize.height}`}>
       <svg viewBox={`0 0 ${mapSize.width} ${mapSize.height}`} aria-hidden="true">
-        {routes.map((r) => (
-          <g class={`line line-${r.id}`} data-line={r.id}>
-            <path class="track" d={r.path}></path>
-            <path class="done" d={r.path}></path>
-          </g>
-        ))}
+        {routes.map((r) => <g class="line" data-line={r.id}><path class="track" d={r.path}></path><path class="done" d={r.path}></path></g>)}
         {Object.entries(stations).map(([id, s]) => {
-          const h = (s.tall ?? 0) + 20;
-          return <rect class="mark" data-mark={id} x={s.x - 10} y={s.y - h / 2} width="20" height={h} rx="10"></rect>;
+          const h = (s.tall ?? 0) + 22;
+          return <rect class="mark" data-mark={id} x={s.x - 11} y={s.y - h / 2} width="22" height={h} rx="11"></rect>;
         })}
-        <g class="train" id="map-train"><path d="M-24-10H12q14 0 14 14v2q0 4-4 4H-24q-4 0-4-4V-6q0-4 4-4z"></path><path class="lamp" d="M-21-5h9v6h-9zM-8-5h9v6h-9zM5-5h6q7 0 8 6H5z"></path></g>
+        <g id="map-dot"><circle class="halo" r="17"></circle><circle r="8"></circle></g>
       </svg>
       {Object.entries(stations).map(([id, s]) => (
         <button
@@ -47,35 +34,33 @@ const pct = (n: number, of: number) => `${((n / of) * 100).toFixed(3)}%`;
         ><span>{s.name}</span></button>
       ))}
     </div>
+  </div>
 
-    {routes.map((r) => (
-      <ol class={`strip line-${r.id}`} data-strip={r.id} hidden={r.id !== 'a'} aria-label={`${r.name} stops`}>
-        {r.stops.map((id) => (
-          <li data-stop={id}><button type="button" data-station={id}>{stations[id].name}</button></li>
-        ))}
-      </ol>
-    ))}
+  {routes.map((r) => (
+    <ol class="strip" data-strip={r.id} hidden={r.id !== 'a'} aria-label={`${r.name} stages`}>
+      {r.stops.map((id) => <li data-stop={id}><button type="button" data-station={id}>{stations[id].name}</button></li>)}
+    </ol>
+  ))}
 
-    <div id="map-slot">
-      <div class="panel" id="map-panel">
-        <div class="panel-what">
-          <h3 id="panel-name">Commit</h3>
-          <p id="panel-what">{stations.commit.what}</p>
-        </div>
-        <div class="panel-mine">
-          <h4>My part</h4>
-          <ul id="panel-mine">{stations.commit.mine.map((m) => <li>{m}</li>)}</ul>
-        </div>
-        <div class="panel-tools">
-          <h4>Tools</h4>
-          <div class="chips" id="panel-tools">{stations.commit.tools.map((t) => <button type="button" class="chip" data-tool={t}>{t}</button>)}</div>
-        </div>
+  <div id="map-slot">
+    <div class="panel" id="map-panel">
+      <div class="panel-what">
+        <h2 id="panel-name">Commit</h2>
+        <p id="panel-what">{stations.commit.what}</p>
+      </div>
+      <div class="panel-mine">
+        <h3>My part</h3>
+        <ul id="panel-mine">{stations.commit.mine.map((m) => <li>{m}</li>)}</ul>
+      </div>
+      <div class="panel-tools">
+        <h3>Tools</h3>
+        <div class="tags" id="panel-tools">{stations.commit.tools.map((t) => <a href={`../skills/?find=${encodeURIComponent(t)}`}>{t}</a>)}</div>
       </div>
     </div>
-    <div class="map-foot">
-      <p id="map-status" role="status">Stop 1 of 7 on App release</p>
-      <p class="note">Simplified to show how the work fits together. It isn’t a diagram of a real system.</p>
-    </div>
+  </div>
+  <div class="map-foot">
+    <p id="map-status" role="status">Stage 1 of 7, App release</p>
+    <p>Simplified to show how the work fits together. It isn’t a diagram of a real system.</p>
   </div>
 </section>
 

@@ -1,33 +1,52 @@
-/** Early figures, measured about a day after the change. "after" is relative to a "before" of 100. */
+/** Production node upgrade, measured about a day later. "after" is relative to a "before" of 100. */
 export const nodeMove = [
-  { label: 'Web latency, median (p50)', change: '63% lower', after: 37 },
-  { label: 'Web latency, slowest 1% (p99)', change: '25% lower', after: 75 },
-  { label: 'API latency, median (p50)', change: '36% lower', after: 64 },
-  { label: 'Reads on one API, slowest 5% (p95)', change: '64% lower', after: 36 },
-  { label: 'Node CPU use', change: '55% lower', after: 45 },
-  { label: 'Node cost per hour', change: '15% lower', after: 85 },
+  { short: 'Web p50', label: 'Median web latency', after: 37 },
+  { short: 'Web p99', label: 'Web latency for the slowest 1%', after: 75 },
+  { short: 'API p50', label: 'Median API latency', after: 64 },
+  { short: 'Reads p95', label: 'Read latency on one API, slowest 5%', after: 36 },
+  { short: 'CPU', label: 'Busy CPU per node', after: 45 },
+  { short: 'Cost', label: 'Node cost per hour', after: 85 },
 ];
 
-export const highlights = [
+export interface Project {
+  id: string;
+  kind: string;
+  title: string;
+  text: string;
+  tools: string[];
+}
+
+/** Each one has a drawing with the same id in src/components/Picture.astro. */
+export const projects: Project[] = [
   {
-    title: 'Brought GitOps to the product teams',
-    text: 'Built the Argo CD and Kustomize setup from its first day and moved services to a build-once, deploy-many flow. I am the top human contributor to the GitOps repository.',
+    id: 'node-upgrade', kind: 'Performance', title: 'Production node upgrade',
+    text: 'Moved production to a newer instance generation. Latency, CPU use and cost all fell, with no restarts and no rise in 5xx errors.',
+    tools: ['EKS', 'EC2', 'Grafana'],
   },
   {
-    title: 'Helped move the platform to Terraform',
-    text: 'Took stacks from Pulumi to Terraform and Terragrunt. I am the top contributor to the deployment repository, with about 44% of its commits.',
+    id: 'gitops', kind: 'Delivery', title: 'Build once, deploy everywhere',
+    text: 'Set up GitOps for the product teams from day one, so the same image moves from development to production.',
+    tools: ['Argo CD', 'Kustomize', 'Helm', 'GitLab CI/CD'],
   },
   {
-    title: 'Moved every application to a new registry',
-    text: 'Migrated container images from Amazon ECR to NVIDIA NGC, with my own tooling to copy images, rewrite manifests and retire the old registries.',
+    id: 'terraform', kind: 'Infrastructure', title: 'Pulumi to Terraform',
+    text: 'Migrated infrastructure stack by stack onto shared modules. I own 20+ projects for those modules.',
+    tools: ['Terraform', 'Terragrunt', 'Pulumi', 'AWS'],
   },
   {
-    title: 'Brought observability together',
-    text: 'Consolidated onto shared OpenTelemetry collectors and one Grafana platform, then retired the older stacks.',
+    id: 'registry', kind: 'Migration', title: 'Every application on a new registry',
+    text: 'Moved all container images from Amazon ECR to NVIDIA NGC, with a tool I wrote to copy images and rewrite manifests.',
+    tools: ['NVIDIA NGC', 'Amazon ECR', 'Python'],
   },
   {
-    title: 'Automated secret handling',
-    text: 'Credential rotation, expiry alerts, and passwords kept out of Terraform state.',
+    id: 'observability', kind: 'Observability', title: 'One place to look',
+    text: 'Brought metrics, logs and alerts onto shared OpenTelemetry collectors and one Grafana platform, then retired the older stacks.',
+    tools: ['OpenTelemetry', 'Grafana', 'Beyla', 'Prometheus', 'Loki'],
+  },
+  {
+    id: 'secrets', kind: 'Security', title: 'Secrets that renew themselves',
+    text: 'Alerts before expiry, jobs that rotate credentials, and database passwords that never reach Terraform state.',
+    tools: ['HashiCorp Vault', 'Microsoft Entra ID', 'RDS', 'Terraform'],
   },
 ];
 
@@ -75,8 +94,8 @@ export const timeline = [
 ];
 
 export const principles = [
-  { title: 'Small, staged changes', text: 'Development first, then staging, then production, each checked before the next.' },
-  { title: 'Everything through review', text: 'Infrastructure changes run in pipelines, not from a laptop.' },
-  { title: 'Evidence and a way back', text: 'Each change explains its impact, shows how it was tested and says how to roll back.' },
-  { title: 'Clear communication', text: 'I warn affected teams before a change and post short status updates.' },
+  { title: 'Small, staged changes', text: 'Development, then staging, then production.' },
+  { title: 'Everything reviewed', text: 'Changes run in pipelines, not from a laptop.' },
+  { title: 'Always a way back', text: 'Every change says how to roll it back.' },
+  { title: 'No surprises', text: 'Teams hear from me before a change.' },
 ];

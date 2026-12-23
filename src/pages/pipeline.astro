@@ -1,0 +1,11 @@
+---
+import Layout from '../layouts/Layout.astro';
+import site from '../data/site.json';
+import RouteMap from '../components/RouteMap.astro';
+---
+
+<Layout page="pipeline" title="Pipeline" description={`How a change reaches production, and ${site.name}’s part at each stage.`}>
+  <h1>How a change reaches production</h1>
+  <p class="lede">Pick a kind of change, then choose any stage to see my part in it.</p>
+  <RouteMap />
+</Layout>

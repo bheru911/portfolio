@@ -1,0 +1,35 @@
+---
+import Layout from '../layouts/Layout.astro';
+import site from '../data/site.json';
+import { link } from '../data/nav';
+import { resumeLink } from '../data/resume';
+
+const quick = ['help', 'about', 'ls work', 'skills', 'find vault', 'deploy app', 'contact'];
+---
+
+<Layout page="terminal" title="Terminal" description={`Explore ${site.name}’s portfolio from the command line.`}>
+  <h1>Terminal</h1>
+  <p class="lede">The whole portfolio, from the command line. Type <code>help</code>, or choose a command.</p>
+
+  <div class="quick" role="group" aria-label="Common commands">
+    {quick.map((q) => <button type="button" data-run={q}>{q}</button>)}
+  </div>
+
+  <div class="term" id="term" data-home={link()} data-resume={resumeLink()}>
+    <div class="term-bar">
+      <span id="term-path">~/portfolio</span>
+      <span class="hints"><kbd>Tab</kbd> complete <kbd>↑</kbd> <kbd>↓</kbd> history <kbd>Ctrl+L</kbd> clear</span>
+    </div>
+    <div class="term-out" id="term-out" role="log" aria-label="Output" tabindex="0">
+      <noscript>The terminal needs JavaScript. Every page in the menu works without it.</noscript>
+    </div>
+    <form class="term-in" id="term-form">
+      <label for="term-input"><span class="sr">Command</span><span id="term-prompt" aria-hidden="true">visitor@bheru:~$</span></label>
+      <input id="term-input" type="text" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="go" />
+    </form>
+  </div>
+</Layout>
+
+<script>
+  import '../scripts/terminal';
+</script>

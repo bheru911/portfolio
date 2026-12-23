@@ -1,95 +1,74 @@
-const work = document.querySelector<HTMLElement>('#work')!;
-const input = document.querySelector<HTMLInputElement>('#find-input')!;
-const statusLine = document.querySelector<HTMLElement>('#find-status')!;
-const clear = document.querySelector<HTMLButtonElement>('#find-clear')!;
-const empty = document.querySelector<HTMLElement>('#find-empty')!;
-const total = Number(work.dataset.total);
-const calm = matchMedia('(prefers-reduced-motion: reduce)');
+const $ = <T extends Element = HTMLElement>(sel: string) => document.querySelector<T>(sel)!;
+const section = $('#skills');
+const card = $('#detail');
+const slot = $('#card-slot');
+const title = $('#detail-name');
+const about = $('#detail-about');
+const none = $('#detail-none');
+const wide = matchMedia('(min-width: 1000px)');
 
-const areas = [...work.querySelectorAll<HTMLDetailsElement>('.area')].map((el) => ({
+const chips = [...section.querySelectorAll<HTMLElement>('[data-tool]')];
+const areas = [...section.querySelectorAll<HTMLElement>('button[data-area]')];
+const items = [...card.querySelectorAll<HTMLElement>('li')].map((el) => ({
   el,
-  items: [...el.querySelectorAll<HTMLLIElement>('li')].map((li) => ({
-    el: li,
-    tools: JSON.parse(li.dataset.tools!) as string[],
-    text: `${li.querySelector('p')!.textContent} ${JSON.parse(li.dataset.tools!).join(' ')}`.toLowerCase(),
-  })),
+  area: el.dataset.area!,
+  tools: JSON.parse(el.dataset.tools!) as string[],
 }));
-const allTools = new Set(areas.flatMap((a) => a.items.flatMap((i) => i.tools)));
-const everything = statusLine.textContent!;
 
-/** Which areas were open before a search began, so clearing puts them back. */
-let openBefore: boolean[] | null = null;
+let chosen: HTMLElement;
 
-const startsWord = (text: string, query: string) => {
-  for (let i = text.indexOf(query); i !== -1; i = text.indexOf(query, i + 1)) {
-    if (i === 0 || !/[a-z0-9]/.test(text[i - 1])) return true;
+/** The card stays beside the tools on wide screens, and opens under the chosen group on narrow ones. */
+function dock() {
+  const group = chosen.closest('.group');
+  if (wide.matches) slot.append(card);
+  else if (group) group.append(card);
+  else section.querySelector('.filters')!.after(card);
+}
+
+function choose(button: HTMLElement) {
+  chosen = button;
+  const { tool, area } = button.dataset;
+  let shown = 0;
+  for (const item of items) {
+    const match = tool ? item.tools.includes(tool) : item.area === area;
+    item.el.hidden = !match;
+    item.el.querySelector('details')!.open = false;
+    if (match) shown++;
   }
-  return false;
-};
-
-function apply(raw: string) {
-  const query = raw.trim();
-  const lower = query.toLowerCase();
-  const tool = [...allTools].find((t) => t.toLowerCase() === lower);
-  const active = query !== '';
-
-  if (active && !openBefore) openBefore = areas.map((a) => a.el.open);
-
-  let hits = 0;
-  areas.forEach((area, i) => {
-    let shown = 0;
-    for (const item of area.items) {
-      const match = !active || (tool ? item.tools.includes(tool) : startsWord(item.text, lower));
-      item.el.hidden = !match;
-      if (match) shown++;
-    }
-    hits += shown;
-    area.el.hidden = shown === 0;
-    if (active) area.el.open = shown > 0;
-    else if (openBefore) area.el.open = openBefore[i];
-  });
-  if (!active) openBefore = null;
-
-  for (const b of document.querySelectorAll<HTMLElement>('[data-tool]')) {
-    const on = b.dataset.tool === tool;
-    b.classList.toggle('on', on);
-    if (b.hasAttribute('aria-pressed')) b.setAttribute('aria-pressed', String(on));
+  const lit = new Set(tool ? [] : items.filter((i) => i.area === area).flatMap((i) => i.tools));
+  for (const c of chips) {
+    c.setAttribute('aria-pressed', String(c === button));
+    c.classList.toggle('lit', lit.has(c.dataset.tool!));
   }
+  for (const a of areas) a.setAttribute('aria-pressed', String(a === button));
 
-  clear.hidden = !active;
-  empty.hidden = hits > 0;
-  empty.textContent = hits ? '' : `Nothing matches “${query}”. Try a tool name, such as Istio or Terraform.`;
-  statusLine.textContent = !active ? everything : `${hits} of ${total} ${tool ? `use ${tool}` : `mention “${query}”`}`;
+  title.textContent = tool ?? button.textContent;
+  about.textContent = tool ? (shown ? `Used in ${shown} ${shown === 1 ? 'piece' : 'pieces'} of work` : button.dataset.group!) : button.dataset.about!;
+  none.hidden = shown > 0;
+  dock();
 
   const url = new URL(location.href);
-  if (active) url.searchParams.set('find', query);
-  else url.searchParams.delete('find');
-  history.replaceState(null, '', url);
+  url.search = '';
+  if (tool) url.searchParams.set('find', tool);
+  else if (area) url.searchParams.set('area', area);
+  return url;
 }
 
-function pick(tool: string, from: Element) {
-  const same = input.value === tool && from.closest('#work');
-  input.value = same ? '' : tool;
-  apply(input.value);
-  if (!from.closest('.work-side')) {
-    document.querySelector('#work')!.scrollIntoView({ behavior: calm.matches ? 'auto' : 'smooth' });
-  }
-}
-
-document.addEventListener('click', (event) => {
-  const chip = (event.target as Element).closest<HTMLElement>('[data-tool]');
-  if (chip) pick(chip.dataset.tool!, chip);
-});
-input.addEventListener('input', () => apply(input.value));
-document.querySelector('#find')!.addEventListener('submit', (event) => event.preventDefault());
-clear.addEventListener('click', () => {
-  input.value = '';
-  apply('');
-  input.focus();
+section.addEventListener('click', (event) => {
+  const hit = (event.target as Element).closest<HTMLElement>('[data-tool], button[data-area]');
+  if (!hit) return;
+  // Keep the pressed button under the finger when the card moves on narrow screens.
+  const before = hit.getBoundingClientRect().top;
+  history.replaceState(null, '', choose(hit));
+  scrollBy({ top: hit.getBoundingClientRect().top - before, behavior: 'instant' });
 });
 
-const initial = new URL(location.href).searchParams.get('find');
-if (initial) {
-  input.value = initial;
-  apply(initial);
-}
+wide.addEventListener('change', dock);
+
+const asked = new URL(location.href).searchParams;
+const tool = chips.find((c) => c.dataset.tool!.toLowerCase() === asked.get('find')?.trim().toLowerCase());
+const area = areas.find((a) => a.dataset.area === asked.get('area'));
+choose(tool ?? area ?? areas.find((a) => a.getAttribute('aria-pressed') === 'true')!);
+if (tool && !wide.matches) tool.scrollIntoView({ block: 'center', behavior: 'instant' });
+
+export {};

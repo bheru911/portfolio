@@ -1,0 +1,11 @@
+---
+import Layout from '../layouts/Layout.astro';
+import site from '../data/site.json';
+import Contact from '../components/Contact.astro';
+---
+
+<Layout page="contact" title="Contact" description={`Ways to reach ${site.name}.`}>
+  <h1>Contact</h1>
+  <p class="lede">For work, collaboration, or a question about anything here.</p>
+  <Contact />
+</Layout>

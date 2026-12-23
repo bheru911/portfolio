@@ -1,0 +1,101 @@
+---
+/** The drawing for one project. Grey is before, the accent colour is after. */
+import { nodeMove } from '../data/story';
+
+interface Props {
+  id: string;
+}
+const { id } = Astro.props;
+const rows = [22, 74, 126];
+const envs = ['dev', 'stage', 'prod'];
+const slots = [0, 1, 2, 3, 4, 5].map((i) => ({ x: (i % 3) * 32, y: Math.floor(i / 3) * 34 }));
+const piles = [
+  { x: 20, blocks: [20, 14, 32] },
+  { x: 66, blocks: [16, 36] },
+  { x: 112, blocks: [30, 20, 12] },
+].map((p) => {
+  let y = 126;
+  return { x: p.x, blocks: p.blocks.map((h) => ({ h, y: (y -= h + 3) })) };
+});
+const loop = [
+  { x: 52, name: 'Alert', d: 'M-9 6q3-3 3-9a6 6 0 0112 0q0 6 3 9zM-3 9a3 3 0 006 0' },
+  { x: 137, name: 'Rotate', d: 'M8-4a9 9 0 00-16-1M-8 4a9 9 0 0016 1M9-10v6H3M-9 10V4h6' },
+  { x: 222, name: 'Vault', d: 'M-9-9H9V9H-9zM0-4a4 4 0 100 8 4 4 0 000-8zM0-4v-2M0 4v2M4 0h2M-6 0h2' },
+  { x: 307, name: 'Service', d: 'M-9-9H9v7H-9zM-9 2H9v7H-9zM-5.5-5.5h.1M-5.5 5.5h.1' },
+];
+---
+
+{id === 'node-upgrade' && (
+  <div class="chart">
+    <ul>
+      {nodeMove.map((m) => (
+        <li title={`${m.label}: ${100 - m.after}% lower`}>
+          <b>−{100 - m.after}%</b>
+          <span class="pair" aria-hidden="true"><i></i><i class="now" style={`--h:${m.after}%`}></i></span>
+          <span aria-hidden="true">{m.short}</span><span class="sr">{m.label}</span>
+        </li>
+      ))}
+    </ul>
+    <p><span class="key">Before</span><span class="key now">After</span><span>Measured about a day after the change</span></p>
+  </div>
+)}
+
+{id === 'gitops' && (
+  <svg viewBox="0 10 360 152" role="img" aria-label="Before, every environment had its own build. After, one build goes to dev, stage and prod.">
+    {rows.map((y, i) => <><path class="wire" d={`M46 ${y + 13}h44`}></path><rect class="fill" x="20" y={y} width="26" height="26" rx="5"></rect><rect class="box" x="90" y={y - 1} width="52" height="28" rx="6"></rect><text x="116" y={y + 17}>{envs[i]}</text></>)}
+    <path class="then" d="M164 87h20m-7-7l7 7-7 7"></path>
+    {rows.map((y) => <path class="wire on" d={`M236 87C264 87 258 ${y + 13} 288 ${y + 13}`}></path>)}
+    <rect class="fill on" x="206" y="72" width="30" height="30" rx="6"></rect>
+    {rows.map((y, i) => <><rect class="box on" x="288" y={y - 1} width="52" height="28" rx="6"></rect><text x="314" y={y + 17}>{envs[i]}</text></>)}
+  </svg>
+)}
+
+{id === 'terraform' && (
+  <svg viewBox="0 10 360 152" role="img" aria-label="Before, separate Pulumi stacks. After, shared Terraform modules used by many stacks.">
+    {piles.map((p) => p.blocks.map((b) => <rect class="fill" x={p.x} y={b.y} width="36" height={b.h} rx="3"></rect>))}
+    <text x="84" y="152">Pulumi</text>
+    <path class="then" d="M168 87h20m-7-7l7 7-7 7"></path>
+    {[222, 258, 294, 330].map((x) => <path class="wire on" d={`M276 54C276 74 ${x} 66 ${x} 86`}></path>)}
+    <rect class="fill on" x="248" y="24" width="56" height="30" rx="6"></rect><text class="in" x="276" y="43">module</text>
+    {[222, 258, 294, 330].map((x) => <><rect class="box on" x={x - 14} y="86" width="28" height="16" rx="3"></rect><rect class="box on" x={x - 14} y="107" width="28" height="16" rx="3"></rect></>)}
+    <text x="276" y="152">Terraform</text>
+  </svg>
+)}
+
+{id === 'registry' && (
+  <svg viewBox="0 10 360 152" role="img" aria-label="Every container image moved from Amazon ECR to NVIDIA NGC, leaving the old registry empty.">
+    <rect class="box" x="16" y="28" width="116" height="94" rx="8"></rect>
+    {slots.map((s) => <rect class="gone" x={31 + s.x} y={44 + s.y} width="22" height="24" rx="4"></rect>)}
+    <text x="74" y="150">Amazon ECR</text>
+    <path class="wire on" d="M142 75h76"></path>
+    <rect class="fill on" x="169" y="63" width="22" height="24" rx="4"></rect>
+    <rect class="box on" x="228" y="28" width="116" height="94" rx="8"></rect>
+    {slots.map((s) => <rect class="fill on" x={243 + s.x} y={44 + s.y} width="22" height="24" rx="4"></rect>)}
+    <text x="286" y="150">NVIDIA NGC</text>
+  </svg>
+)}
+
+{id === 'observability' && (
+  <svg viewBox="0 10 360 152" role="img" aria-label="Before, several separate monitoring stacks. After, one Grafana platform.">
+    {[[16, 26], [76, 26], [16, 80], [76, 80]].map(([x, y], i) => (
+      <>
+        <rect class="box" x={x} y={y} width="50" height="44" rx="6"></rect>
+        <path class="wire solid" d={[`M${x + 10} ${y + 30}l9-10 8 6 12-13`, `M${x + 13} ${y + 32}v-9m8 9V${y + 14}m8 18v-12m8 12v-16`, `M${x + 10} ${y + 14}h30m-30 8h20m-20 8h26`, `M${x + 10} ${y + 16}l9 12 9-6 12 8`][i]}></path>
+      </>
+    ))}
+    <path class="then" d="M144 75h20m-7-7l7 7-7 7"></path>
+    <rect class="box on" x="180" y="20" width="164" height="108" rx="8"></rect>
+    <path class="rule" d="M194 50h136M194 76h136"></path>
+    <path class="line" d="M194 88l20-12 18 6 22-28 20 10 22-22 18 8 16-12"></path>
+    <path class="bars" d="M200 116v-7m14 7v-12m14 12v-8m14 8v-15m14 15v-10m14 10v-13m14 13v-7m14 7v-12m14 12v-16"></path>
+    <text x="71" y="152">Separate stacks</text><text x="262" y="152">Grafana</text>
+  </svg>
+)}
+
+{id === 'secrets' && (
+  <svg viewBox="0 10 360 152" role="img" aria-label="A loop: an alert before expiry, a rotation job, Vault stores the new value, the service picks it up, and it starts again.">
+    <path class="wire on" d="M52 66h255"></path>
+    <path class="wire on" d="M307 116v8q0 16-16 16H68q-16 0-16-16v-8"></path>
+    {loop.map((n) => <g transform={`translate(${n.x} 66)`}><circle class="node" r="23"></circle><path class="sign" d={n.d}></path><text y="42">{n.name}</text></g>)}
+  </svg>
+)}

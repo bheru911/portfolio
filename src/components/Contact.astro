@@ -4,58 +4,38 @@ import { resumeLink } from '../data/resume';
 
 const { email, phone, linkedin, github } = site.contact;
 const resume = resumeLink();
-const any = Boolean(email || phone || linkedin || github);
+const short = (url: string) => url.replace(/^https:\/\/(www\.)?/, '');
+const ways = [
+  email && { name: 'Email', text: email, href: `mailto:${email}` },
+  phone && { name: 'Phone', text: phone, href: `tel:${phone.replace(/[^+\d]/g, '')}` },
+  linkedin && { name: 'LinkedIn', text: short(linkedin), href: linkedin },
+  github && { name: 'GitHub', text: short(github), href: github },
+  resume && { name: 'Résumé', text: 'PDF', href: resume },
+].filter((w) => !!w);
 ---
 
-<section class="band contact" id="contact" aria-labelledby="contact-title">
-  <div class="wrap contact-grid">
-    <div>
-      <h2 id="contact-title">Get in touch</h2>
-      <p class="lede">For work, collaboration, or a question about anything here.</p>
-      <p class="clock" id="clock" data-zone={site.timeZone} hidden></p>
-    </div>
-    <div class="contact-links">
-      {email && (
-        <div class="mail">
-          <a class="btn btn-solid" href={`mailto:${email}`}>Email me</a>
-          <button class="btn" type="button" id="copy-mail" data-mail={email}>Copy address</button>
-          <p class="mail-text">{email}</p>
-        </div>
-      )}
-      <ul>
-        {linkedin && <li><a href={linkedin} rel="me noopener">LinkedIn</a></li>}
-        {github && <li><a href={github} rel="me noopener">GitHub</a></li>}
-        {phone && <li><a href={`tel:${phone.replace(/[^+\d]/g, '')}`}>{phone}</a></li>}
-        {resume && <li><a href={resume} type="application/pdf">Résumé (PDF)</a></li>}
-      </ul>
-      {!any && (
-        <p class="setup">No contact details yet. Add your email, LinkedIn and GitHub in <code>src/data/site.json</code> and they appear here. The production build stops until at least one is set.</p>
-      )}
-    </div>
-  </div>
-</section>
+{ways.length ? (
+  <dl class="ways">
+    {ways.map((w) => (
+      <div>
+        <dt>{w.name}</dt>
+        <dd><a href={w.href} rel={w.href.startsWith('https') ? 'me noopener' : undefined}>{w.text}</a>{w.name === 'Email' && <button class="btn" type="button" id="copy-mail" data-mail={email}>Copy</button>}</dd>
+      </div>
+    ))}
+  </dl>
+) : (
+  <p class="setup">No contact details yet. Add your email, LinkedIn and GitHub in <code>src/data/site.json</code> and they appear here. The production build stops until at least one is set.</p>
+)}
 
 <script>
-  const clock = document.querySelector<HTMLElement>('#clock');
-  if (clock) {
-    const tick = () => {
-      const time = new Intl.DateTimeFormat(undefined, { timeZone: clock.dataset.zone, hour: 'numeric', minute: '2-digit', weekday: 'long' });
-      clock.textContent = `It’s ${time.format(new Date())} for me in India.`;
-      clock.hidden = false;
-    };
-    tick();
-    setInterval(tick, 15_000);
-  }
-
   const copy = document.querySelector<HTMLButtonElement>('#copy-mail');
   copy?.addEventListener('click', async () => {
-    const label = copy.textContent;
     try {
       await navigator.clipboard.writeText(copy.dataset.mail!);
-      copy.textContent = 'Address copied';
+      copy.textContent = 'Copied';
     } catch {
-      copy.textContent = 'Couldn’t copy, select it below';
+      copy.textContent = 'Couldn’t copy';
     }
-    setTimeout(() => (copy.textContent = label), 2500);
+    setTimeout(() => (copy.textContent = 'Copy'), 2500);
   });
 </script>
