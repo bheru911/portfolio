@@ -1,0 +1,178 @@
+---
+import '../styles/global.css';
+import overpass from '@fontsource-variable/overpass/files/overpass-latin-wght-normal.woff2?url';
+import RouteMap from '../components/RouteMap.astro';
+import Work from '../components/Work.astro';
+import Contact from '../components/Contact.astro';
+import site from '../data/site.json';
+import { resumeLink } from '../data/resume';
+import { linkedTools, toolbox } from '../data/work';
+import { certifications, highlights, nodeMove, principles, timeline } from '../data/story';
+
+const resume = resumeLink();
+const title = `${site.name}, ${site.role}`;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={site.description} />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={site.description} />
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffc917" />
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#17191e" />
+    <link rel="icon" href={`${import.meta.env.BASE_URL.replace(/\/$/, '')}/favicon.svg`} type="image/svg+xml" />
+    <link rel="preload" href={overpass} as="font" type="font/woff2" crossorigin />
+    <script is:inline>
+      try {
+        const saved = localStorage.getItem('theme');
+        if (saved === 'light' || saved === 'dark') document.documentElement.dataset.theme = saved;
+      } catch {}
+    </script>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="top">
+      <div class="wrap">
+        <a class="brand" href="#main">{site.name}</a>
+        <nav aria-label="Sections">
+          <a href="#route-map">Route map</a>
+          <a href="#work">Work</a>
+          <a href="#toolbox">Tools</a>
+          <a href="#timeline">Timeline</a>
+          <a href="#contact">Contact</a>
+        </nav>
+        <button class="theme" type="button" id="theme" aria-label="Switch between light and dark">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7.5"></circle><path d="M10 2.5a7.5 7.5 0 010 15z"></path></svg>
+        </button>
+      </div>
+    </header>
+
+    <main id="main">
+      <section class="hero">
+        <div class="wrap">
+          <h1>{site.headline}</h1>
+          <div class="hero-side">
+            <p>{site.intro}</p>
+            <p class="certified"><a href="#certifications">{certifications.map((c) => c.short).join(' and ')} certified</a></p>
+            <div class="hero-cta">
+              <a class="btn btn-solid" href="#contact">Get in touch</a>
+              <a class="btn" href="#work">See the work</a>
+              {resume && <a class="btn" href={resume} type="application/pdf">Résumé (PDF)</a>}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <RouteMap />
+
+      <section class="band results" aria-labelledby="results-title">
+        <div class="wrap">
+          <h2 id="results-title">What changed along the way</h2>
+          <div class="results-grid">
+            <figure class="node-move">
+              <h3>Production got faster and cheaper</h3>
+              <p>I moved production nodes to a newer instance generation. CPU steal dropped to zero, with no restarts and no rise in 5xx errors.</p>
+              <dl>
+                {nodeMove.map((m) => (
+                  <div>
+                    <dt>{m.label}</dt>
+                    <dd>
+                      <strong>{m.change}</strong>
+                      <span class="bar" aria-hidden="true"><i style={`--w:${m.after}%`}></i></span>
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+              <figcaption>Full bar is before, filled part is after. Early figures, measured about a day after the change.</figcaption>
+            </figure>
+            <ul class="wins">
+              {highlights.map((h) => <li><h3>{h.title}</h3><p>{h.text}</p></li>)}
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <Work />
+
+      <section class="band toolbox" id="toolbox" aria-labelledby="toolbox-title">
+        <div class="wrap">
+          <h2 id="toolbox-title">Tools I work with</h2>
+          <p class="lede">Choose one to see where I’ve used it.</p>
+          <dl>
+            {toolbox.map((g) => (
+              <div>
+                <dt>{g.area}</dt>
+                <dd>
+                  {g.tools.map((t) => linkedTools.has(t)
+                    ? <button type="button" class="tool" data-tool={t}>{t}</button>
+                    : <span class="tool">{t}</span>)}
+                </dd>
+              </div>
+            ))}
+          </dl>
+          <div class="certs" id="certifications">
+            <h3>Certifications</h3>
+            <ul>
+              {certifications.map((c) => (
+                <li>
+                  <a href={c.url} rel="noopener">{c.name}</a>
+                  <span>Issued by {c.issuer}. Verify on Credly.</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section class="band timeline" id="timeline" aria-labelledby="timeline-title">
+        <div class="wrap">
+          <h2 id="timeline-title">Two years, quarter by quarter</h2>
+          <ol>
+            {timeline.map((t) => (
+              <li>
+                <p class="period">{t.period}</p>
+                <div>
+                  <h3>{t.title}</h3>
+                  <ul>{t.items.map((i) => <li>{i}</li>)}</ul>
+                </div>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </section>
+
+      <section class="band how" aria-labelledby="how-title">
+        <div class="wrap">
+          <h2 id="how-title">How I work</h2>
+          <ul>{principles.map((p) => <li><h3>{p.title}</h3><p>{p.text}</p></li>)}</ul>
+          <p class="volume">Since January 2025 that has added up to about 1,200 commits on main branches across 30+ repositories, or about 1,900 with feature branches. At least 100 of my merge requests were merged between October and December 2026.</p>
+        </div>
+      </section>
+
+      <Contact />
+    </main>
+
+    <footer class="foot">
+      <div class="wrap">
+        <p>Internal names, figures and security details are generalised or left out. This is a personal site and doesn’t speak for NVIDIA or AppPerfect.</p>
+        <a href="#main">Back to top</a>
+      </div>
+    </footer>
+
+    <script>
+      const root = document.documentElement;
+      document.querySelector('#theme')!.addEventListener('click', () => {
+        const dark = root.dataset.theme ? root.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+        root.dataset.theme = dark ? 'light' : 'dark';
+        try {
+          localStorage.setItem('theme', root.dataset.theme);
+        } catch {}
+      });
+    </script>
+  </body>
+</html>

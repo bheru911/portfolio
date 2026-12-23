@@ -1,0 +1,15 @@
+{
+  "name": "Bheru Panwar",
+  "role": "DevOps / Infrastructure Engineer",
+  "headline": "I build the platform other teams ship on.",
+  "intro": "DevOps and infrastructure engineer in India, working remotely on NVIDIA DGX Cloud as a contractor through AppPerfect. I look after the shared AWS, Kubernetes, CI/CD, secrets and observability platform behind the internal services used to manage GPU capacity and fleets.",
+  "description": "Bheru Panwar is a DevOps and infrastructure engineer working with AWS, Kubernetes, Terraform, GitOps, Vault and observability.",
+  "timeZone": "Asia/Kolkata",
+  "contact": {
+    "email": "bsinghpanwar911@gmail.com",
+    "phone": "",
+    "linkedin": "https://www.linkedin.com/in/bheru-singh-panwar-9380893b1",
+    "github": "https://github.com/bheru911"
+  },
+  "resumeFile": "bheru-panwar-resume.pdf"
+}

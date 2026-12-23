@@ -1,0 +1,51 @@
+---
+import { areas, popularTools } from '../data/work';
+
+const total = areas.reduce((n, a) => n + a.items.length, 0);
+---
+
+<section class="band work" id="work" aria-labelledby="work-title" data-total={total}>
+  <div class="wrap work-grid">
+    <div class="work-side">
+      <h2 id="work-title">The work</h2>
+      <p>January 2025 to present: DevOps and infrastructure engineer on NVIDIA DGX Cloud, on contract through AppPerfect.</p>
+      <form class="find" id="find" role="search">
+        <label for="find-input">Find a tool or topic</label>
+        <div class="find-row">
+          <input id="find-input" type="search" placeholder="Try Vault or rotation" autocomplete="off" />
+        </div>
+      </form>
+      <div class="chips" id="find-popular" aria-label="Common tools">
+        {popularTools.map((t) => <button type="button" class="chip" data-tool={t} aria-pressed="false">{t}</button>)}
+      </div>
+      <p class="find-status"><span id="find-status" role="status">{total} pieces of work in {areas.length} areas</span> <button type="button" class="link" id="find-clear" hidden>Show everything</button></p>
+    </div>
+
+    <div class="work-list" id="work-list">
+      {areas.map((area, i) => (
+        <details class="area" id={area.id} open={i === 0}>
+          <summary>
+            <h3>{area.name}</h3>
+            <p>{area.summary}</p>
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 6l5 5 5-5"></path></svg>
+          </summary>
+          <ul>
+            {area.items.map((item) => (
+              <li data-tools={JSON.stringify(item.tools)}>
+                <p>{item.text}</p>
+                {item.tools.length > 0 && (
+                  <div class="tags">{item.tools.map((t) => <button type="button" class="tag" data-tool={t}>{t}</button>)}</div>
+                )}
+              </li>
+            ))}
+          </ul>
+        </details>
+      ))}
+      <p class="empty" id="find-empty" hidden></p>
+    </div>
+  </div>
+</section>
+
+<script>
+  import '../scripts/work-filter';
+</script>
