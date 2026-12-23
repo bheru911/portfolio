@@ -9,7 +9,7 @@ npm install
 npm run dev
 ```
 
-Then open http://localhost:4321.
+Then open http://localhost:4321/portfolio/.
 
 ## Change the content
 
@@ -32,4 +32,10 @@ npm run build
 
 The finished site is in `dist/`, ready for any static host. The build stops if there are no contact details, if the email is a work address, or if a source file contains something that looks internal, such as an internal hostname, account ID or ticket number.
 
-Set `site` in `astro.config.mjs` to the public address before launch.
+## Publish it
+
+Every push to `main` builds the site and publishes it to https://bheru911.github.io/portfolio/, using `.github/workflows/deploy.yml`. A pull request only builds it.
+
+This needs one setting in the GitHub repository: **Settings → Pages → Source → GitHub Actions**.
+
+If the repository is renamed or the site gets its own domain, change `site` and `base` in `astro.config.mjs`. The picture shown when someone shares the link is `public/og.png`.
