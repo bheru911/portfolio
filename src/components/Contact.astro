@@ -2,12 +2,11 @@
 import site from '../data/site.json';
 import { resumeLink } from '../data/resume';
 
-const { email, phone, linkedin, github } = site.contact;
+const { email, linkedin, github } = site.contact;
 const resume = resumeLink();
 const short = (url: string) => url.replace(/^https:\/\/(www\.)?/, '');
 const ways = [
   email && { name: 'Email', text: email, href: `mailto:${email}` },
-  phone && { name: 'Phone', text: phone, href: `tel:${phone.replace(/[^+\d]/g, '')}` },
   linkedin && { name: 'LinkedIn', text: short(linkedin), href: linkedin },
   github && { name: 'GitHub', text: short(github), href: github },
   resume && { name: 'Résumé', text: 'PDF', href: resume },

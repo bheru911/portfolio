@@ -97,10 +97,9 @@ const show = {
     for (const c of certifications) print(anchor(c.url, c.name));
   },
   contact() {
-    const { email, phone, linkedin, github } = site.contact;
+    const { email, linkedin, github } = site.contact;
     table([
       ['email', anchor(`mailto:${email}`, email)],
-      ['phone', anchor(`tel:${phone.replace(/[^+\d]/g, '')}`, phone)],
       ['linkedin', anchor(linkedin, linkedin.replace('https://www.', ''))],
       ['github', anchor(github, github.replace('https://', ''))],
     ]);

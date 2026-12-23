@@ -7,12 +7,11 @@ const problems = [];
 
 const { contact, resumeFile } = JSON.parse(readFileSync(join(root, 'src/data/site.json'), 'utf8'));
 if (!Object.values(contact).some(Boolean) && !process.env.ALLOW_NO_CONTACT) {
-  problems.push('No contact details. Add an email, phone, LinkedIn or GitHub link in src/data/site.json.');
+  problems.push('No contact details. Add an email, LinkedIn or GitHub link in src/data/site.json.');
 }
 for (const key of ['linkedin', 'github']) {
   if (contact[key] && !contact[key].startsWith('https://')) problems.push(`contact.${key} should be a full https:// link.`);
 }
-if (contact.phone && !contact.phone.startsWith('+')) problems.push('contact.phone should start with a country code, such as +91.');
 if (/@nvidia\.com$/i.test(contact.email)) problems.push('contact.email is a work address. Use a personal one.');
 
 // The site links the résumé by name, so a PDF under any other name would be public but unlinked.
